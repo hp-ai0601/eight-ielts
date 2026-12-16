@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { HAI_SETS, NHAC_SETS, dayNum, pickSet, tracksOf } from "@/lib/zang/content";
 import { bumpZangLot, saveZangListen, zangLot, type State } from "@/lib/store";
 import Recorder from "./Recorder";
@@ -11,7 +12,7 @@ import PronCheck from "@/components/PronCheck";
 import { glossInline } from "@/lib/gloss";
 import Studio, { Pills, RailPick } from "@/components/Studio";
 
-const STEPS = ["Nghĩa", "Nghe", "Đoán", "Ghép", "Ghi âm"] as const;
+const STEPS = ["1. Nghĩa", "2. Nghe", "3. Đoán", "4. Đối chiếu", "5. Ghi âm"] as const;
 
 export default function HaiNhac({ s, onDone }: { s: State; onDone: (next: State) => void }) {
   const n = dayNum();
@@ -45,7 +46,7 @@ export default function HaiNhac({ s, onDone }: { s: State; onDone: (next: State)
         onDone(bumpZangLot(s, "hai"));
         pickTrack(0);
       }}
-      next={{ href: "/nhat-ky", label: "Nhật ký" }}
+      next={{ href: "/nhat-ky", label: "Sang Bước 4: Nhật ký" }}
       tabs={
         <Pills
           value={kind}
@@ -54,104 +55,120 @@ export default function HaiNhac({ s, onDone }: { s: State; onDone: (next: State)
             pickTrack(0);
           }}
           items={[
-            { id: "hai", label: "Hài" },
-            { id: "nhac", label: "Nhạc" },
+            { id: "hai", label: "Hài ngắn" },
+            { id: "nhac", label: "Nhạc Anh" },
           ]}
         />
       }
       rail={list.map((t, idx) => (
         <RailPick key={t.id} on={idx === ti} done={done.has(t.id)} onClick={() => pickTrack(idx)}>
-          <p className="text-[11px] text-lime">Mẩu {idx + 1}</p>
-          <p className="mt-0.5 font-serif text-lg leading-tight">{t.title}</p>
+          <p className="text-[11px] font-semibold text-lime">Mẩu {idx + 1}</p>
+          <p className="mt-0.5 font-serif text-base font-semibold leading-tight text-white">{t.title}</p>
         </RailPick>
       ))}
       stage={
-        <div className="mx-auto max-w-lg">
-          <p className="font-serif text-3xl">{track.title}</p>
-          <div className="mt-4">
-            <Pills
-              value={String(step)}
-              onChange={(id) => setStep(Number(id))}
-              items={STEPS.map((label, idx) => ({ id: String(idx), label }))}
-            />
-          </div>
-          <div className="mt-5">
-            {step === 0 && (
-              <div>
-                <p className="text-sm text-mute">Bước đầu chỉ đọc nghĩa thôi, chưa nghe vội.</p>
-                <p className="mt-4 leading-8">{track.vi}</p>
-                <div className="mt-4">
+        <div className="mx-auto max-w-2xl">
+          <div className="panel p-6">
+            <h2 className="font-serif text-2xl font-semibold text-white sm:text-3xl">{track.title}</h2>
+            <div className="mt-4">
+              <Pills
+                value={String(step)}
+                onChange={(id) => setStep(Number(id))}
+                items={STEPS.map((label, idx) => ({ id: String(idx), label }))}
+              />
+            </div>
+
+            <div className="mt-6">
+              {step === 0 && (
+                <div className="space-y-4">
+                  <p className="text-sm text-mute">Bước đầu chỉ đọc trước nghĩa tiếng Việt để nắm bối cảnh, chưa nghe vội.</p>
+                  <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 leading-8 text-text">
+                    {track.vi}
+                  </div>
                   <StoryVocab en={track.en} />
+                  <button type="button" className="btn-lime" onClick={() => setStep(1)}>
+                    Sang bước 2: Nghe không chữ <ArrowRight className="h-4 w-4" />
+                  </button>
                 </div>
-                <button className="btn-lime mt-6" onClick={() => setStep(1)}>
-                  Nghe không chữ →
-                </button>
-              </div>
-            )}
-            {step === 1 && (
-              <div>
-                <p className="text-sm text-mute">Bây giờ nghe không nhìn chữ — cứ đoán trong đầu xem họ nói gì.</p>
-                <div className="mt-4">
-                  <Hear text={track.en} rate={0.86} label="Nghe" />
+              )}
+
+              {step === 1 && (
+                <div className="space-y-5">
+                  <p className="text-sm text-mute">
+                    Bây giờ nghe không nhìn chữ — cứ nghe 2–3 lần và đoán trong đầu xem người nói diễn đạt thế nào.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-lime/25 bg-lime/[0.05] p-5">
+                    <Hear text={track.en} rate={0.86} label="Nghe tốc độ vừa" />
+                    <Hear text={track.en} rate={0.72} label="Nghe chậm" />
+                  </div>
+                  <button type="button" className="btn-lime" onClick={() => setStep(2)}>
+                    Sang bước 3: Ghi lại ý hiểu <ArrowRight className="h-4 w-4" />
+                  </button>
                 </div>
-                <button className="btn-lime mt-6" onClick={() => setStep(2)}>
-                  Đoán →
-                </button>
-              </div>
-            )}
-            {step === 2 && (
-              <div>
-                <p className="text-sm text-mute">Gõ lại những gì em hiểu — viết tiếng Việt cũng được.</p>
-                <textarea className="field mt-3 min-h-28" value={guess} onChange={(e) => setGuess(e.target.value)} />
-                <button className="btn-lime mt-3" disabled={!guess.trim()} onClick={() => setStep(3)}>
-                  Đối chiếu →
-                </button>
-              </div>
-            )}
-            {step === 3 && (
-              <div className="space-y-4">
-                <div>
-                  <p className="text-xs text-mute">Em đoán</p>
-                  <p className="mt-1">{guess}</p>
+              )}
+
+              {step === 2 && (
+                <div className="space-y-4">
+                  <p className="text-sm text-mute">Gõ lại những gì em nghe và hiểu được — viết tiếng Anh hoặc tiếng Việt đều được.</p>
+                  <textarea
+                    className="field min-h-32"
+                    placeholder="Em nghe được…"
+                    value={guess}
+                    onChange={(e) => setGuess(e.target.value)}
+                  />
+                  <button type="button" className="btn-lime" disabled={!guess.trim()} onClick={() => setStep(3)}>
+                    Đối chiếu đáp án <ArrowRight className="h-4 w-4" />
+                  </button>
                 </div>
-                <div className="flex items-center justify-between">
-                  <p className="text-xs uppercase tracking-wider text-lime">Nghĩa + ngữ pháp</p>
-                  <Hear text={track.en} rate={0.86} />
+              )}
+
+              {step === 3 && (
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-mute">Em đã đoán</p>
+                    <p className="mt-1.5 text-sm text-text">{guess}</p>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-lime">Bản gốc + ngữ pháp</p>
+                    <Hear text={track.en} rate={0.86} label="Nghe lại" />
+                  </div>
+                  <ExampleLine en={track.en} vi={track.vi} grammar={track.grammar} />
+                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-mute">
+                      Đọc lại câu — nghĩa ghi trong ngoặc
+                    </p>
+                    <p className="mt-1.5 text-sm leading-7 text-text/90">{glossInline(track.en)}</p>
+                  </div>
+                  <StoryVocab en={track.en} />
+                  <button type="button" className="btn-lime" onClick={() => setStep(4)}>
+                    Sang bước 5: Luyện nói & ghi âm <ArrowRight className="h-4 w-4" />
+                  </button>
                 </div>
-                <ExampleLine en={track.en} vi={track.vi} grammar={track.grammar} />
-                <div className="rounded-xl border border-line p-3">
-                  <p className="text-[11px] uppercase tracking-wider text-mute">Đọc lại câu — nghĩa ghi trong ngoặc</p>
-                  <p className="mt-1.5 text-sm leading-7">{glossInline(track.en)}</p>
-                </div>
-                <StoryVocab en={track.en} />
-                <button className="btn-lime" onClick={() => setStep(4)}>
-                  Ghi âm →
-                </button>
-              </div>
-            )}
-            {step === 4 && (
-              <div>
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-mute">Đọc cho thuộc rồi ghi âm lại giọng mình.</p>
-                  <Hear text={track.en} rate={0.8} label="Chậm" />
-                </div>
-                <ExampleLine en={track.en} vi={track.vi} grammar={track.grammar} />
-                <div className="mt-3">
+              )}
+
+              {step === 4 && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm text-mute">Đọc nhại theo cho trôi chảy rồi ghi âm lại giọng mình.</p>
+                    <Hear text={track.en} rate={0.8} label="Nghe chậm" />
+                  </div>
+                  <ExampleLine en={track.en} vi={track.vi} grammar={track.grammar} />
                   <PronCheck text={track.en} />
+                  <Recorder />
+                  <button
+                    type="button"
+                    className="btn-lime"
+                    onClick={() => {
+                      onDone(saveZangListen(s, track.id));
+                      setStep(0);
+                      setGuess("");
+                    }}
+                  >
+                    <CheckCircle2 className="h-4 w-4" /> Hoàn thành mẩu này
+                  </button>
                 </div>
-                <Recorder />
-                <button
-                  className="btn-lime mt-4"
-                  onClick={() => {
-                    onDone(saveZangListen(s, track.id));
-                    setStep(0);
-                    setGuess("");
-                  }}
-                >
-                  Hoàn thành mẩu này
-                </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       }

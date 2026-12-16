@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { ANTONYMS, CLASS_FRAMES, CLASS_WORDS, dayNum, pick, pickMany } from "@/lib/zang/content";
 import { ANTONYM_EXTRA, CLASS_SAMPLES, FRAME_VI } from "@/lib/zang/samples";
 import { speak } from "@/lib/speech";
@@ -82,35 +83,41 @@ export default function TuCau({ s, onDone }: { s: State; onDone: (next: State) =
         grammar: [],
       }),
     );
-    setOk("Đã lưu câu.");
+    setOk("Đã lưu câu thành công!");
     setMark(null);
     setText("");
   }
 
   const write = (
-    <>
+    <div className="space-y-4">
+      <div className="rounded-xl border border-lime/20 bg-lime/[0.05] px-4 py-3 text-xs text-lime">
+        Đặt một câu tiếng Anh tự nhiên (từ 5 từ trở lên) có chứa:{" "}
+        <span className="font-bold text-white">{extra.join(" / ")}</span>
+      </div>
       <textarea
         className={`field min-h-32 ${mark && !mark.clean ? "border-bad" : ""}`}
-        placeholder="Viết một câu tiếng Anh có dùng từ đang chọn…"
+        placeholder="Ví dụ: I really enjoy..."
         value={text}
         onChange={(e) => {
           setText(e.target.value);
           setMark(null);
         }}
       />
-      <button className="btn-lime mt-3" onClick={cham}>
-        Chấm
-      </button>
-      {ok && <p className={`mt-3 text-sm ${mark && !mark.clean ? "text-bad" : "text-lime"}`}>{ok}</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className="btn-lime" onClick={cham}>
+          <CheckCircle2 className="h-4 w-4" /> Chấm câu của em
+        </button>
+        {ok && <p className={`text-sm font-medium ${mark && !mark.clean ? "text-bad" : "text-lime"}`}>{ok}</p>}
+      </div>
       {mark && <ChamCau check={mark} text={text} extra={extra} onClean={cat} />}
-    </>
+    </div>
   );
 
   return (
     <Studio
       step={1}
-      title="Từ → câu"
-      kicker={`Đợt ${lot + 1} · ${mode === "class" ? "8 từ" : "3 cặp"}`}
+      title="Từ → Câu"
+      kicker={`Đợt ${lot + 1} · ${mode === "class" ? "8 từ cốt lõi" : "3 cặp trái nghĩa"}`}
       swap={mode === "class" ? "Đổi 8 từ khác" : "Đổi 3 cặp khác"}
       onSwap={() => {
         onDone(bumpZangLot(s));
@@ -119,7 +126,7 @@ export default function TuCau({ s, onDone }: { s: State; onDone: (next: State) =
         setSpelled({});
         resetMark();
       }}
-      next={{ href: "/cum", label: "Cụm" }}
+      next={{ href: "/cum", label: "Sang Bước 2: Cụm truyện" }}
       tabs={
         <Pills
           value={mode}
@@ -129,8 +136,8 @@ export default function TuCau({ s, onDone }: { s: State; onDone: (next: State) =
             resetMark();
           }}
           items={[
-            { id: "class", label: "Từ lớp" },
-            { id: "antonym", label: "Trái nghĩa" },
+            { id: "class", label: "Từ lớp (8)" },
+            { id: "antonym", label: "Trái nghĩa (3)" },
           ]}
         />
       }
@@ -148,7 +155,7 @@ export default function TuCau({ s, onDone }: { s: State; onDone: (next: State) =
                   speak(w.word);
                 }}
               >
-                <p className="font-serif text-lg leading-tight">{w.word}</p>
+                <p className="font-serif text-base font-semibold leading-tight text-white">{w.word}</p>
                 <p className="mt-0.5 truncate text-xs text-mute">
                   {w.vi} · {POS_VI[w.pos]}
                 </p>
@@ -165,8 +172,8 @@ export default function TuCau({ s, onDone }: { s: State; onDone: (next: State) =
                   speak(`${p.a}. ${p.b}`);
                 }}
               >
-                <p className="font-serif text-lg leading-tight">
-                  {p.a} <span className="text-mute">↔</span> {p.b}
+                <p className="font-serif text-base font-semibold leading-tight text-white">
+                  {p.a} <span className="text-lime">↔</span> {p.b}
                 </p>
                 <p className="mt-0.5 truncate text-xs text-mute">
                   {p.aVi} / {p.bVi}
@@ -176,133 +183,154 @@ export default function TuCau({ s, onDone }: { s: State; onDone: (next: State) =
       }
       stage={
         mode === "class" && word ? (
-          <div className="mx-auto max-w-lg">
-            <div className="flex items-start gap-4">
-              <WordPic word={word.word} vi={word.vi} pos={word.pos} size="sm" className="!h-24 !w-24 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="font-serif text-4xl leading-none">{word.word}</p>
-                  <Hear text={word.word} />
+          <div className="mx-auto max-w-2xl space-y-5">
+            {/* Word Hero Card */}
+            <div className="panel p-6">
+              <div className="flex items-start gap-4">
+                <WordPic word={word.word} vi={word.vi} pos={word.pos} size="sm" className="!h-24 !w-24 shrink-0 rounded-2xl" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="font-serif text-3xl font-semibold leading-none text-white sm:text-4xl">
+                      {word.word}
+                    </h2>
+                    <Hear text={word.word} label="Nghe" />
+                  </div>
+                  <p className="mt-2 font-mono text-sm text-mute">{word.ipa}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                    <span className="rounded-md bg-lime/15 px-2 py-0.5 text-xs font-semibold text-lime">
+                      {POS_VI[word.pos]}
+                    </span>
+                    <span className="font-medium text-text">{word.vi}</span>
+                  </div>
                 </div>
-                <p className="mt-2 text-mute">{word.ipa}</p>
-                <p className="mt-1 text-sm">
-                  <span className="text-lime">{POS_VI[word.pos]}</span> · {word.vi}
-                </p>
               </div>
-            </div>
-            <div className="mt-5">
-              <Pills
-                value={pane}
-                onChange={setPane}
-                items={[
-                  { id: "xem", label: "Xem" },
-                  { id: "go", label: "Gõ" },
-                  { id: "viet", label: "Viết" },
-                ]}
-              />
-            </div>
-            <div className="mt-5">
-              {pane === "xem" && (
-                <div>
-                  <p className="text-sm text-mute">{posHint(word.pos)}</p>
-                  <p className="mt-2 text-sm">
-                    {FRAME_VI[frame] ?? frame}
-                  </p>
-                  {ex && (
-                    <div className="mt-4">
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs uppercase tracking-wider text-lime">Câu mẫu</p>
-                        <Hear text={ex.en} rate={0.88} />
-                      </div>
-                      <ExampleLine en={ex.en} vi={ex.vi} grammar={ex.g} />
+
+              <div className="mt-6 border-t border-white/[0.08] pt-5">
+                <Pills
+                  value={pane}
+                  onChange={setPane}
+                  items={[
+                    { id: "xem", label: "1. Xem & Hiểu" },
+                    { id: "go", label: "2. Gõ chính tả" },
+                    { id: "viet", label: "3. Đặt câu" },
+                  ]}
+                />
+              </div>
+
+              <div className="mt-5">
+                {pane === "xem" && (
+                  <div className="space-y-4">
+                    <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+                      <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-lime">
+                        <Sparkles className="h-3.5 w-3.5" /> Cách dùng
+                      </p>
+                      <p className="mt-1.5 text-sm text-mute">{posHint(word.pos)}</p>
+                      <p className="mt-1.5 text-sm text-text">{FRAME_VI[frame] ?? frame}</p>
                     </div>
-                  )}
-                  <button className="btn-lime mt-6" onClick={() => setPane("go")}>
-                    Gõ chính tả →
-                  </button>
-                </div>
-              )}
-              {pane === "go" && (
-                <div>
-                  <ChinhTa
-                    key={`${lot}-${word.word}`}
-                    target={word.word}
-                    ipa={word.ipa}
-                    onResult={(okSpell, wrote) => {
-                      if (okSpell) setSpelled((x) => ({ ...x, [word.word]: true }));
-                      onDone(saveZangSpell(s, { target: word.word, wrote, ok: okSpell }));
-                    }}
-                  />
-                  <button className="btn-lime mt-5" onClick={() => setPane("viet")}>
-                    Viết câu →
-                  </button>
-                </div>
-              )}
-              {pane === "viet" && write}
+                    {ex && (
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-lime">Câu mẫu chuẩn</p>
+                          <Hear text={ex.en} rate={0.88} label="Nghe câu" />
+                        </div>
+                        <ExampleLine en={ex.en} vi={ex.vi} grammar={ex.g} />
+                      </div>
+                    )}
+                    <button type="button" className="btn-lime" onClick={() => setPane("go")}>
+                      Bước tiếp: Gõ chính tả <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+
+                {pane === "go" && (
+                  <div className="space-y-5">
+                    <ChinhTa
+                      key={`${lot}-${word.word}`}
+                      target={word.word}
+                      ipa={word.ipa}
+                      onResult={(okSpell, wrote) => {
+                        if (okSpell) setSpelled((x) => ({ ...x, [word.word]: true }));
+                        onDone(saveZangSpell(s, { target: word.word, wrote, ok: okSpell }));
+                      }}
+                    />
+                    <button type="button" className="btn-lime" onClick={() => setPane("viet")}>
+                      Bước tiếp: Đặt câu <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+
+                {pane === "viet" && write}
+              </div>
             </div>
           </div>
         ) : pair ? (
-          <div className="mx-auto max-w-lg">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <p className="font-serif text-3xl leading-tight">
-                {pair.a} <span className="text-mute">↔</span> {pair.b}
-              </p>
-              <div className="flex gap-2">
-                <Hear text={pair.a} label={pair.a} />
-                <Hear text={pair.b} label={pair.b} />
-              </div>
-            </div>
-            <p className="mt-2 text-sm text-mute">{pair.hint}</p>
-            <div className="mt-5">
-              <Pills
-                value={pane}
-                onChange={setPane}
-                items={[
-                  { id: "xem", label: "Xem" },
-                  { id: "go", label: "Gõ" },
-                  { id: "viet", label: "Viết" },
-                ]}
-              />
-            </div>
-            <div className="mt-5">
-              {pane === "xem" && (
+          <div className="mx-auto max-w-2xl">
+            <div className="panel p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs uppercase tracking-wider text-lime">Câu mẫu</p>
-                    <Hear text={pair.sample} rate={0.88} />
+                  <p className="font-serif text-3xl font-semibold leading-tight text-white">
+                    {pair.a} <span className="text-lime">↔</span> {pair.b}
+                  </p>
+                  <p className="mt-2 text-sm text-mute">{pair.hint}</p>
+                </div>
+                <div className="flex gap-2">
+                  <Hear text={pair.a} label={pair.a} />
+                  <Hear text={pair.b} label={pair.b} />
+                </div>
+              </div>
+
+              <div className="mt-6 border-t border-white/[0.08] pt-5">
+                <Pills
+                  value={pane}
+                  onChange={setPane}
+                  items={[
+                    { id: "xem", label: "1. Xem & Hiểu" },
+                    { id: "go", label: "2. Gõ chính tả" },
+                    { id: "viet", label: "3. Đặt câu" },
+                  ]}
+                />
+              </div>
+
+              <div className="mt-5">
+                {pane === "xem" && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-lime">Câu mẫu</p>
+                      <Hear text={pair.sample} rate={0.88} label="Nghe câu" />
+                    </div>
+                    <ExampleLine en={pair.sample} vi={pairEx?.vi} grammar={pairEx?.g} />
+                    <button type="button" className="btn-lime" onClick={() => setPane("go")}>
+                      Bước tiếp: Gõ chính tả <ArrowRight className="h-4 w-4" />
+                    </button>
                   </div>
-                  <ExampleLine en={pair.sample} vi={pairEx?.vi} grammar={pairEx?.g} />
-                  <button className="btn-lime mt-6" onClick={() => setPane("go")}>
-                    Gõ chính tả →
-                  </button>
-                </div>
-              )}
-              {pane === "go" && (
-                <div className="space-y-6">
-                  <ChinhTa
-                    key={`${lot}-${pair.a}`}
-                    target={pair.a}
-                    ipa={pair.aIpa}
-                    onResult={(okSpell, wrote) => {
-                      if (okSpell) setSpelled((x) => ({ ...x, [pair.a]: true }));
-                      onDone(saveZangSpell(s, { target: pair.a, wrote, ok: okSpell }));
-                    }}
-                  />
-                  <ChinhTa
-                    key={`${lot}-${pair.b}`}
-                    target={pair.b}
-                    ipa={pair.bIpa}
-                    onResult={(okSpell, wrote) => {
-                      if (okSpell) setSpelled((x) => ({ ...x, [pair.b]: true }));
-                      onDone(saveZangSpell(s, { target: pair.b, wrote, ok: okSpell }));
-                    }}
-                  />
-                  <button className="btn-lime" onClick={() => setPane("viet")}>
-                    Viết câu →
-                  </button>
-                </div>
-              )}
-              {pane === "viet" && write}
+                )}
+                {pane === "go" && (
+                  <div className="space-y-6">
+                    <ChinhTa
+                      key={`${lot}-${pair.a}`}
+                      target={pair.a}
+                      ipa={pair.aIpa}
+                      onResult={(okSpell, wrote) => {
+                        if (okSpell) setSpelled((x) => ({ ...x, [pair.a]: true }));
+                        onDone(saveZangSpell(s, { target: pair.a, wrote, ok: okSpell }));
+                      }}
+                    />
+                    <ChinhTa
+                      key={`${lot}-${pair.b}`}
+                      target={pair.b}
+                      ipa={pair.bIpa}
+                      onResult={(okSpell, wrote) => {
+                        if (okSpell) setSpelled((x) => ({ ...x, [pair.b]: true }));
+                        onDone(saveZangSpell(s, { target: pair.b, wrote, ok: okSpell }));
+                      }}
+                    />
+                    <button type="button" className="btn-lime" onClick={() => setPane("viet")}>
+                      Bước tiếp: Đặt câu <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+                {pane === "viet" && write}
+              </div>
             </div>
           </div>
         ) : null

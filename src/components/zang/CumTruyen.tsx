@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ArrowRight, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { SCRIPT_SETS, beatsOf, dayNum, pickSet } from "@/lib/zang/content";
 import { STORY_EXTRA } from "@/lib/zang/samples";
 import { bumpZangLot, saveZangDraft, saveZangMimic, zangLot, type State } from "@/lib/store";
@@ -77,85 +78,100 @@ export default function CumTruyen({ s, onDone }: { s: State; onDone: (next: Stat
         onDone(bumpZangLot(s, "cum"));
         select(0);
       }}
-      next={{ href: "/hai", label: "Hài" }}
+      next={{ href: "/hai", label: "Sang Bước 3: Nghe hài" }}
       rail={beats.map((b, idx) => (
         <RailPick key={b.id} on={idx === i} done={done.has(b.id)} onClick={() => select(idx)}>
-          <p className="text-[11px] text-lime">Cảnh {idx + 1}</p>
-          <p className="mt-0.5 font-serif text-lg leading-tight">{b.title}</p>
+          <p className="text-[11px] font-semibold text-lime">Cảnh {idx + 1}</p>
+          <p className="mt-0.5 font-serif text-base font-semibold leading-tight text-white">{b.title}</p>
           <p className="mt-0.5 truncate text-xs text-mute">{b.tense}</p>
         </RailPick>
       ))}
       stage={
-        <div className="mx-auto max-w-lg">
-          <p className="text-xs uppercase tracking-wider text-lime">
-            Cảnh {i + 1}/{beats.length} · {beat.tense}
-          </p>
-          <div className="mt-4">
-            <Pills
-              value={pane}
-              onChange={setPane}
-              items={[
-                { id: "xem", label: "Cảnh" },
-                { id: "mau", label: "Mẫu" },
-                { id: "viet", label: "Viết" },
-              ]}
-            />
-          </div>
-          <div className="mt-5">
-            {pane === "xem" && (
-              <div>
-                <p className="font-serif text-2xl leading-snug">{beat.vi}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <button className="btn-ghost" onClick={() => setShowEn((x) => !x)}>
-                    {showEn ? "Ẩn tiếng Anh" : "Hiện tiếng Anh"}
-                  </button>
-                  {showEn && <Hear text={beat.en} rate={0.88} label="Nghe" />}
-                </div>
-                {showEn && (
-                  <div className="mt-4">
-                    <ExampleLine en={beat.en} vi={beat.vi} grammar={`${beat.tense} · ${beat.structure}`} />
+        <div className="mx-auto max-w-2xl">
+          <div className="panel p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="rounded-full bg-lime/15 px-3 py-1 text-xs font-semibold text-lime">
+                Cảnh {i + 1}/{beats.length} · {beat.tense}
+              </span>
+              <Pills
+                value={pane}
+                onChange={setPane}
+                items={[
+                  { id: "xem", label: "1. Tình huống" },
+                  { id: "mau", label: "2. Cấu trúc mẫu" },
+                  { id: "viet", label: "3. Tự viết" },
+                ]}
+              />
+            </div>
+
+            <div className="mt-6">
+              {pane === "xem" && (
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
+                    <p className="text-xs font-medium text-mute">Tình huống tiếng Việt — thử nghĩ xem nói tiếng Anh thế nào:</p>
+                    <p className="mt-2 font-serif text-2xl leading-snug text-white">{beat.vi}</p>
                   </div>
-                )}
-                <button className="btn-lime mt-6" onClick={() => setPane("mau")}>
-                  Câu mẫu →
-                </button>
-              </div>
-            )}
-            {pane === "mau" && (
-              <div>
-                <p className="text-sm">
-                  <span className="text-mute">Cấu trúc · </span>
-                  {beat.structure}
-                </p>
-                <p className="mt-1 text-sm text-mute">{beat.structureVi}</p>
-                <div className="mt-4 flex items-center justify-between">
-                  <p className="text-xs uppercase tracking-wider text-lime">Câu mẫu</p>
-                  <Hear text={beat.sample} rate={0.88} />
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="btn-ghost" onClick={() => setShowEn((x) => !x)}>
+                      {showEn ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showEn ? "Ẩn đáp án tiếng Anh" : "Hiện đáp án tiếng Anh"}
+                    </button>
+                    {showEn && <Hear text={beat.en} rate={0.88} label="Nghe mẫu" />}
+                  </div>
+                  {showEn && (
+                    <ExampleLine en={beat.en} vi={beat.vi} grammar={`${beat.tense} · ${beat.structure}`} />
+                  )}
+                  <button type="button" className="btn-lime" onClick={() => setPane("mau")}>
+                    Xem cấu trúc mẫu <ArrowRight className="h-4 w-4" />
+                  </button>
                 </div>
-                <ExampleLine en={beat.sample} vi={extra?.vi} grammar={extra?.g ?? beat.tense} />
-                <button className="btn-lime mt-6" onClick={() => setPane("viet")}>
-                  Viết câu →
-                </button>
-              </div>
-            )}
-            {pane === "viet" && (
-              <div>
-                <p className="text-sm text-mute">Viết câu của riêng em, dùng đúng thì và cấu trúc trên — kể chuyện lớp mình cũng được.</p>
-                <textarea
-                  className={`field mt-3 min-h-32 ${mark && !mark.clean ? "border-bad" : ""}`}
-                  value={mimic}
-                  onChange={(e) => {
-                    setMimic(e.target.value);
-                    setMark(null);
-                  }}
-                />
-                <button className="btn-lime mt-3" onClick={cham}>
-                  Chấm
-                </button>
-                {ok && <p className={`mt-3 text-sm ${mark && !mark.clean ? "text-bad" : "text-lime"}`}>{ok}</p>}
-                {mark && <ChamCau check={mark} text={mimic} tense={beat.tense} onClean={cat} />}
-              </div>
-            )}
+              )}
+
+              {pane === "mau" && (
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-lime/25 bg-lime/[0.05] p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-lime">Cấu trúc cần nhớ</p>
+                    <p className="mt-1 font-mono text-base font-semibold text-white">{beat.structure}</p>
+                    <p className="mt-1 text-sm text-mute">{beat.structureVi}</p>
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-lime">Câu mẫu ứng dụng</p>
+                      <Hear text={beat.sample} rate={0.88} label="Nghe" />
+                    </div>
+                    <ExampleLine en={beat.sample} vi={extra?.vi} grammar={extra?.g ?? beat.tense} />
+                  </div>
+                  <button type="button" className="btn-lime" onClick={() => setPane("viet")}>
+                    Áp dụng viết câu của em <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
+              {pane === "viet" && (
+                <div className="space-y-4">
+                  <p className="text-sm text-mute">
+                    Viết câu của riêng em dùng đúng thì <span className="font-semibold text-lime">{beat.tense}</span> và cấu trúc{" "}
+                    <span className="font-mono text-text">{beat.structure}</span>.
+                  </p>
+                  <textarea
+                    className={`field min-h-32 ${mark && !mark.clean ? "border-bad" : ""}`}
+                    placeholder="Viết câu tiếng Anh của em vào đây…"
+                    value={mimic}
+                    onChange={(e) => {
+                      setMimic(e.target.value);
+                      setMark(null);
+                    }}
+                  />
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button type="button" className="btn-lime" onClick={cham}>
+                      <CheckCircle2 className="h-4 w-4" /> Chấm câu
+                    </button>
+                    {ok && <p className={`text-sm font-medium ${mark && !mark.clean ? "text-bad" : "text-lime"}`}>{ok}</p>}
+                  </div>
+                  {mark && <ChamCau check={mark} text={mimic} tense={beat.tense} onClean={cat} />}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       }

@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ArrowRight, CheckCircle2, RefreshCw } from "lucide-react";
+import { AnimatedTabs } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 
 export function Pills({
   value,
@@ -12,20 +15,7 @@ export function Pills({
   onChange: (id: string) => void;
   items: { id: string; label: string }[];
 }) {
-  return (
-    <div className="inline-flex gap-0.5 rounded-full bg-line/70 p-1">
-      {items.map((x) => (
-        <button
-          key={x.id}
-          type="button"
-          className={`rounded-full px-3 py-1.5 text-sm ${value === x.id ? "bg-lime text-bg" : "text-mute hover:text-text"}`}
-          onClick={() => onChange(x.id)}
-        >
-          {x.label}
-        </button>
-      ))}
-    </div>
-  );
+  return <AnimatedTabs value={value} onChange={onChange} items={items} />;
 }
 
 export function RailPick({
@@ -43,12 +33,22 @@ export function RailPick({
     <button
       type="button"
       onClick={onClick}
-      className={`w-[10.5rem] shrink-0 rounded-xl px-3 py-2.5 text-left lg:w-full ${
-        on ? "bg-lime/15 ring-1 ring-lime" : "hover:bg-white/[0.04]"
-      }`}
+      className={cn(
+        "group relative w-[11.5rem] shrink-0 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 lg:w-full",
+        on
+          ? "border-lime/50 bg-lime/[0.09] shadow-[0_0_24px_-10px_rgba(212,245,98,0.5)]"
+          : "border-transparent bg-white/[0.02] hover:border-white/[0.08] hover:bg-white/[0.05]",
+      )}
     >
-      {children}
-      {done ? <p className="mt-1 text-[11px] text-lime">Đã xong</p> : null}
+      {on && (
+        <span className="absolute inset-y-2.5 left-0 hidden w-[3px] rounded-r-full bg-lime lg:block" />
+      )}
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">{children}</div>
+        {done && (
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+        )}
+      </div>
     </button>
   );
 }
@@ -74,36 +74,69 @@ export default function Studio({
   rail?: ReactNode;
   stage: ReactNode;
 }) {
-  const crumb = step ? `Bước ${step}/4` : "Kho";
+  const crumb = step ? `Bước ${step}/4` : "Kho học liệu";
+
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col max-lg:min-h-[calc(100dvh-7.25rem)]">
-      <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3 lg:px-6">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <header className="sticky top-0 z-20 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b border-white/[0.08] bg-zinc-950/80 px-4 py-3.5 backdrop-blur-xl lg:px-7">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-lime">
-            {crumb}
-            {kicker ? ` · ${kicker}` : ""}
-          </p>
-          <h1 className="mt-0.5 truncate font-serif text-2xl leading-none">{title}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-lime/30 bg-lime/10 px-2.5 py-0.5 text-[11px] font-semibold text-lime">
+              {crumb}
+            </span>
+            {step && (
+              <div className="flex items-center gap-1" aria-hidden>
+                {[1, 2, 3, 4].map((n) => (
+                  <span
+                    key={n}
+                    className={cn(
+                      "h-1.5 rounded-full transition-all",
+                      n === step ? "w-5 bg-lime" : n < step ? "w-2 bg-emerald-400/70" : "w-2 bg-white/15",
+                    )}
+                  />
+                ))}
+              </div>
+            )}
+            {kicker && <span className="truncate text-xs text-mute">{kicker}</span>}
+          </div>
+          <h1 className="mt-1.5 truncate text-xl font-bold tracking-tight text-text lg:text-2xl">
+            {title}
+          </h1>
         </div>
-        {tabs}
-        {swap && onSwap && (
-          <button type="button" className="btn-ghost text-xs" onClick={onSwap}>
-            {swap}
-          </button>
-        )}
-        {next && (
-          <Link href={next.href} className="text-sm text-lime">
-            {next.label} →
-          </Link>
-        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          {tabs}
+          {swap && onSwap && (
+            <button
+              type="button"
+              className="btn-ghost !rounded-xl !px-3 !py-1.5 text-xs"
+              onClick={onSwap}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              {swap}
+            </button>
+          )}
+          {next && (
+            <Link
+              href={next.href}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-lime/30 bg-lime/10 px-3.5 py-1.5 text-xs font-semibold text-lime transition-colors hover:bg-lime hover:text-zinc-950"
+            >
+              <span>{next.label}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+        </div>
       </header>
-      <div className={`flex min-h-0 flex-1 flex-col ${rail ? "lg:grid lg:grid-cols-[16.5rem_1fr]" : ""}`}>
-        {rail ? (
-          <aside className="flex shrink-0 gap-2 overflow-x-auto border-b border-line px-3 py-3 lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-2">
+
+      <div className={cn("flex min-h-0 flex-1 flex-col", rail && "lg:grid lg:grid-cols-[18rem_1fr]")}>
+        {rail && (
+          <aside className="flex shrink-0 gap-2 overflow-x-auto border-b border-white/[0.08] bg-zinc-950/40 px-3 py-3 lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r lg:p-3">
             {rail}
           </aside>
-        ) : null}
-        <section className="min-h-0 flex-1 overflow-y-auto px-4 py-4 lg:px-8 lg:py-6">{stage}</section>
+        )}
+        <section className="min-h-0 flex-1 overflow-y-auto px-4 py-6 lg:px-10 lg:py-8">
+          {stage}
+        </section>
       </div>
     </div>
   );

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { CheckSquare, Clock, Gauge, Pause, Play, RotateCcw } from "lucide-react";
 import { pauseSpeak, resumeSpeak, speak, stopSpeak } from "@/lib/speech";
+import { cn } from "@/lib/utils";
 
 function clock(sec: number) {
   const s = Math.max(0, Math.floor(sec));
@@ -77,48 +79,64 @@ export default function PlayBar({
 
   return (
     <div className="playbar">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2 px-4 py-2.5">
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-2.5 px-4 py-3">
         {frozen ? (
-          <button className="btn-lime" onClick={unfreeze}>
-            Tiếp
+          <button type="button" className="btn-lime !py-2 text-xs" onClick={unfreeze}>
+            <Play className="h-3.5 w-3.5 fill-current" /> Tiếp tục
           </button>
         ) : (
-          <button className="btn-ghost" onClick={freeze}>
-            Dừng
+          <button type="button" className="btn-ghost !py-2 text-xs" onClick={freeze}>
+            <Pause className="h-3.5 w-3.5" /> Tạm dừng
           </button>
         )}
 
         {hasAudio && (
           <>
-            <button className="btn-ghost" onClick={() => play(false)}>
-              {audioOn ? "Phát lại" : "Phát"}
+            <button type="button" className="btn-ghost !py-2 text-xs" onClick={() => play(false)}>
+              {audioOn ? <RotateCcw className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {audioOn ? "Phát lại" : "Phát audio"}
             </button>
-            <button className="btn-ghost" onClick={() => play(true)}>
-              Phát chậm
+            <button type="button" className="btn-ghost !py-2 text-xs" onClick={() => play(true)}>
+              <Gauge className="h-3.5 w-3.5" /> Chậm
             </button>
             <div className="min-w-[120px] flex-1">
-              <div className="h-1.5 overflow-hidden rounded-full bg-line">
-                <div className="h-full bg-lime transition-[width] duration-200" style={{ width: `${Math.round(prog * 100)}%` }} />
+              <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-lime to-emerald-400 transition-[width] duration-200"
+                  style={{ width: `${Math.round(prog * 100)}%` }}
+                />
               </div>
             </div>
           </>
         )}
 
-        {hasTimer && (
-          <p className={`font-mono text-sm tabular-nums ${left === 0 ? "text-bad" : frozen ? "text-warn" : "text-text"}`}>
-            {clock(left)}
-            {frozen ? " · đang tạm dừng" : ""}
-            {left === 0 ? " · hết giờ" : ""}
-          </p>
-        )}
+        <div className="ml-auto flex items-center gap-3">
+          {typeof answered === "number" && typeof total === "number" && total > 0 && (
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-xs text-mute">
+              <CheckSquare className="h-3.5 w-3.5 text-lime" />
+              {answered}/{total} câu
+            </span>
+          )}
 
-        {typeof answered === "number" && typeof total === "number" && total > 0 && (
-          <p className="text-xs text-mute">
-            {answered}/{total} câu
-          </p>
-        )}
+          {hasTimer && (
+            <span
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums",
+                left === 0
+                  ? "border-bad/40 bg-bad/10 text-bad"
+                  : frozen
+                    ? "border-warn/40 bg-warn/10 text-warn"
+                    : "border-white/[0.08] bg-white/[0.03] text-text",
+              )}
+            >
+              <Clock className="h-3.5 w-3.5" />
+              {clock(left)}
+              {frozen ? " · tạm dừng" : left === 0 ? " · hết giờ" : ""}
+            </span>
+          )}
 
-        {extra}
+          {extra}
+        </div>
       </div>
     </div>
   );

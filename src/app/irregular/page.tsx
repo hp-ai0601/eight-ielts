@@ -8,14 +8,15 @@ import { IRR, IRR_COUNT, IRR_GROUPS, IRR_GROUP_VI, type IrrGroup, type IrrVerb }
 type Quiz = { v: IrrVerb; a2: string; a3: string; done: boolean; ok: boolean };
 
 export default function IrregularPage() {
-  const [g, setG] = useState<IrrGroup>("AAA");
+  const [g, setG] = useState<"ALL" | IrrGroup>("ALL");
   const [q, setQ] = useState("");
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [score, setScore] = useState({ ok: 0, n: 0 });
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    if (s) return IRR.filter((v) => `${v.v1} ${v.v2} ${v.v3} ${v.vi}`.includes(s));
+    if (s) return IRR.filter((v) => `${v.v1} ${v.v2} ${v.v3} ${v.vi}`.toLowerCase().includes(s));
+    if (g === "ALL") return IRR;
     return IRR.filter((v) => v.g === g);
   }, [g, q]);
 
@@ -34,7 +35,17 @@ export default function IrregularPage() {
       next={{ href: "/kho", label: "Kho" }}
       rail={
         <>
-          <RailPick on={!q} onClick={() => { setQ(""); }}>Tất cả các nhóm</RailPick>
+          <RailPick
+            on={!q && g === "ALL"}
+            onClick={() => {
+              setG("ALL");
+              setQ("");
+              setQuiz(null);
+            }}
+          >
+            <p className="font-serif text-base font-semibold leading-tight text-white">Tất cả các nhóm</p>
+            <p className="mt-0.5 text-[11px] text-mute">{IRR_COUNT} động từ</p>
+          </RailPick>
           {IRR_GROUPS.map((x) => (
             <RailPick
               key={x}

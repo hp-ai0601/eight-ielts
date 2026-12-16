@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { CheckCircle2, Sparkles } from "lucide-react";
 import { CLASS_WORDS, DIARY_PROMPTS, STORIES, dayNum, pickMany } from "@/lib/zang/content";
 import { CLASS_SAMPLES } from "@/lib/zang/samples";
 import { bumpZangLot, savePaper, saveZangDiary, saveZangDraft, zangLot, type State } from "@/lib/store";
@@ -9,6 +10,7 @@ import { checkText, type Check } from "@/lib/zang/check";
 import ChamCau from "./ChamCau";
 import ExampleLine from "@/components/ExampleLine";
 import Studio, { RailPick } from "@/components/Studio";
+import { cn } from "@/lib/utils";
 
 export default function NhatKy({ s, onDone }: { s: State; onDone: (next: State) => void }) {
   const n = dayNum();
@@ -60,15 +62,15 @@ export default function NhatKy({ s, onDone }: { s: State; onDone: (next: State) 
         auto,
       }),
     );
-    setOk("Đã lưu nhật ký — thầy sẽ xem được ngay.");
+    setOk("Đã lưu nhật ký — thầy sẽ xem được ngay!");
     setMark(null);
   }
 
   return (
     <Studio
       step={4}
-      title="Nhật ký"
-      kicker={`Đợt ${lot + 1}`}
+      title="Nhật ký tiếng Anh"
+      kicker={`Đợt ${lot + 1} · viết từ 20 từ trở lên`}
       swap="Đổi gợi ý khác"
       onSwap={() => {
         onDone(bumpZangLot(s, "nhat"));
@@ -77,59 +79,104 @@ export default function NhatKy({ s, onDone }: { s: State; onDone: (next: State) 
         setBi(0);
         setMark(null);
       }}
-      next={{ href: "/", label: "Hôm nay" }}
+      next={{ href: "/", label: "Về trang Hôm nay" }}
       rail={prompts.map((p, idx) => (
         <RailPick key={p.id} on={idx === pi} onClick={() => setPi(idx)}>
-          <p className="font-serif text-lg leading-tight">{p.title}</p>
+          <p className="font-serif text-base font-semibold leading-tight text-white">{p.title}</p>
           <p className="mt-0.5 line-clamp-2 text-xs text-mute">{p.vi}</p>
         </RailPick>
       ))}
       stage={
-        <div className="mx-auto max-w-lg">
-          {prompt && <p className="text-sm text-mute">{prompt.vi}</p>}
-          <p className="mt-5 text-[11px] uppercase tracking-wider text-lime">Từ gợi ý — nhớ thì dùng vào bài</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {words.map((w, idx) => (
-              <button
-                key={w.word}
-                type="button"
-                className={`rounded-full px-3 py-1.5 text-sm ${idx === wi ? "bg-lime text-bg" : "border border-line"}`}
-                onClick={() => setWi(idx)}
-              >
-                {w.word}
+        <div className="mx-auto max-w-2xl">
+          <div className="panel space-y-5 p-6">
+            {prompt && (
+              <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-lime">
+                  <Sparkles className="h-3.5 w-3.5" /> Gợi ý chủ đề hôm nay
+                </p>
+                <p className="mt-1 font-serif text-xl font-semibold text-white">{prompt.title}</p>
+                <p className="mt-1 text-sm text-mute">{prompt.vi}</p>
+              </div>
+            )}
+
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-lime">
+                1. Chọn 1 từ gợi ý để lồng vào bài
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {words.map((w, idx) => (
+                  <button
+                    key={w.word}
+                    type="button"
+                    className={cn(
+                      "rounded-xl border px-3 py-1.5 text-xs font-medium transition-all",
+                      idx === wi
+                        ? "border-lime bg-lime text-zinc-950 font-semibold"
+                        : "border-white/10 bg-white/[0.03] text-text hover:border-white/25",
+                    )}
+                    onClick={() => setWi(idx)}
+                  >
+                    {w.word}
+                  </button>
+                ))}
+              </div>
+              {word && sample && <ExampleLine en={sample.en} vi={sample.vi} grammar={sample.g} />}
+            </div>
+
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-lime">2. Chọn thì trọng tâm</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {beats.map((b, idx) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    className={cn(
+                      "rounded-xl border px-3 py-1.5 text-xs font-medium transition-all",
+                      idx === bi
+                        ? "border-lime bg-lime text-zinc-950 font-semibold"
+                        : "border-white/10 bg-white/[0.03] text-text hover:border-white/25",
+                    )}
+                    onClick={() => setBi(idx)}
+                  >
+                    {b.tense}
+                  </button>
+                ))}
+              </div>
+              {beat && <p className="mt-2 text-xs text-mute">{beat.structureVi}</p>}
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-lime">3. Viết nhật ký</p>
+                <span
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                    count >= 20 ? "bg-emerald-500/15 text-emerald-300" : "bg-white/[0.06] text-mute",
+                  )}
+                >
+                  {count} / 20+ từ
+                </span>
+              </div>
+              <textarea
+                className={`field mt-2 min-h-44 leading-relaxed ${mark && !mark.clean ? "border-bad" : ""}`}
+                value={text}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setMark(null);
+                }}
+                placeholder={prompt ? `${prompt.title} — Dear diary...` : "Dear diary..."}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" className="btn-lime" onClick={cham}>
+                <CheckCircle2 className="h-4 w-4" /> Chấm bài nhật ký
               </button>
-            ))}
+              {ok && <p className={`text-sm font-medium ${mark && !mark.clean ? "text-bad" : "text-lime"}`}>{ok}</p>}
+            </div>
+
+            {mark && <ChamCau check={mark} text={text} extra={extra} tense={beat?.tense} onClean={cat} />}
           </div>
-          {word && sample && <ExampleLine en={sample.en} vi={sample.vi} grammar={sample.g} />}
-          <p className="mt-5 text-[11px] uppercase tracking-wider text-lime">Thì</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {beats.map((b, idx) => (
-              <button
-                key={b.id}
-                type="button"
-                className={`rounded-full px-3 py-1.5 text-sm ${idx === bi ? "bg-lime text-bg" : "border border-line"}`}
-                onClick={() => setBi(idx)}
-              >
-                {b.tense}
-              </button>
-            ))}
-          </div>
-          {beat && <p className="mt-2 text-xs text-mute">{beat.structureVi}</p>}
-          <textarea
-            className={`field mt-5 min-h-40 ${mark && !mark.clean ? "border-bad" : ""}`}
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              setMark(null);
-            }}
-            placeholder={prompt ? `${prompt.title} — Dear diary...` : "Dear diary..."}
-          />
-          <p className="mt-2 text-xs text-mute">{count} từ</p>
-          <button className="btn-lime mt-3" onClick={cham}>
-            Chấm
-          </button>
-          {ok && <p className={`mt-3 text-sm ${mark && !mark.clean ? "text-bad" : "text-lime"}`}>{ok}</p>}
-          {mark && <ChamCau check={mark} text={text} extra={extra} tense={beat?.tense} onClean={cat} />}
         </div>
       }
     />

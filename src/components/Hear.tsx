@@ -1,6 +1,8 @@
 "use client";
 
+import { Volume2 } from "lucide-react";
 import { speak } from "@/lib/speech";
+import { cn } from "@/lib/utils";
 
 export default function Hear({
   text,
@@ -16,9 +18,11 @@ export default function Hear({
   return (
     <button
       type="button"
-      className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line hover:border-lime ${
-        label ? "px-3 text-xs" : "w-9"
-      } ${className}`}
+      className={cn(
+        "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] text-text transition-all hover:border-lime/50 hover:bg-lime/10 hover:text-lime active:scale-95",
+        label ? "px-3 text-xs font-medium" : "w-9",
+        className,
+      )}
       aria-label={`Nghe ${text}`}
       onClick={(e) => {
         e.preventDefault();
@@ -26,9 +30,7 @@ export default function Hear({
         speak(text, rate);
       }}
     >
-      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden>
-        <path d="M4 9v6h3.2L12 19.8V4.2L7.2 9H4zm12.2 3A4.8 4.8 0 0 0 14 8.3v7.4a4.8 4.8 0 0 0 2.2-3.7zm2.6 0a7.4 7.4 0 0 0-3.4-6.3v2.2a5.2 5.2 0 0 1 0 8.2v2.2a7.4 7.4 0 0 0 3.4-6.3z" />
-      </svg>
+      <Volume2 className="h-4 w-4" />
       {label}
     </button>
   );
