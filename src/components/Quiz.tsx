@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, XCircle } from "lucide-react";
 import type { Question } from "@/lib/content/types";
+import { recordMistake } from "@/lib/mistakes";
 import { cn } from "@/lib/utils";
 
 export default function Quiz({
@@ -10,11 +11,13 @@ export default function Quiz({
   onDone,
   onFilled,
   onReveal,
+  source = "Bài luyện tập",
 }: {
   questions: Question[];
   onDone: (ok: number) => void;
   onFilled?: (n: number) => void;
   onReveal?: (ok: number) => void;
+  source?: string;
 }) {
   const [pick, setPick] = useState<Record<string, string>>({});
   const [revealed, setRevealed] = useState(false);
@@ -32,8 +35,20 @@ export default function Quiz({
   function submit() {
     let n = 0;
     questions.forEach((q, i) => {
-      const a = (pick[keys[i]] ?? "").trim().toLowerCase();
-      if (a && a === q.answer.trim().toLowerCase()) n += 1;
+      const raw = (pick[keys[i]] ?? "").trim();
+      const a = raw.toLowerCase();
+      if (a && a === q.answer.trim().toLowerCase()) {
+        n += 1;
+      } else {
+        recordMistake({
+          prompt: q.prompt,
+          yourAnswer: raw || "(bỏ trống)",
+          correctAnswer: q.answer,
+          options: q.options,
+          why: q.why,
+          source,
+        });
+      }
     });
     setOk(n);
     setRevealed(true);

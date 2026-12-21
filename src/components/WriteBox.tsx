@@ -5,6 +5,7 @@ import { CheckCircle2, Send } from "lucide-react";
 import { scoreWriting } from "@/lib/score/write";
 import { savePaper } from "@/lib/store";
 import { useEight } from "@/lib/useEight";
+import Task1Chart from "@/components/Task1Chart";
 
 export default function WriteBox({
   prompt,
@@ -39,11 +40,7 @@ export default function WriteBox({
           {kind === "t1" ? "IELTS Writing Task 1" : "IELTS Writing Task 2"}
         </p>
         <p className="mt-2 font-serif text-lg leading-relaxed text-white">{prompt}</p>
-        {data && (
-          <p className="mt-3 rounded-xl border border-white/[0.06] bg-zinc-950/70 p-3 font-serif text-sm text-mute">
-            {data}
-          </p>
-        )}
+        {data && <Task1Chart data={data} />}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

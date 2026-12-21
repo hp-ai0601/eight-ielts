@@ -113,6 +113,7 @@ export default function LessonView({
         {/* Quiz Section */}
         {showQuiz && (
           <Quiz
+            source={lesson.title}
             questions={lesson.questions!}
             onFilled={setFilled}
             onReveal={() => {

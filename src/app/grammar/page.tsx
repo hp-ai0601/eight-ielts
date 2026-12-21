@@ -36,6 +36,7 @@ export default function GrammarPage() {
           <div className="mt-8">
             <Quiz
               key={u.id}
+              source={`Ngữ pháp: ${u.title.split(":")[0]}`}
               questions={u.questions}
               onDone={(ok) => {
                 let next = recordPractice(s, 8, { w: s.profile.bands.w + (ok >= u.questions.length - 1 ? 0.1 : 0) });

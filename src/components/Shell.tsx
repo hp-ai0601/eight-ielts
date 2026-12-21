@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertCircle,
   BookOpen,
   Bot,
   CheckCircle2,
@@ -29,6 +30,7 @@ import { due, sessionId, setSession, testProgress, zangToday } from "@/lib/store
 import { useEight } from "@/lib/useEight";
 import { allLessonIds } from "@/lib/content";
 import { starCount } from "@/lib/stars";
+import { unresolvedMistakeCount } from "@/lib/mistakes";
 import AccentPick from "@/components/AccentPick";
 import { cn } from "@/lib/utils";
 
@@ -109,6 +111,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const stars = s ? starCount(s) : 0;
   const streak = s?.profile.streak.count ?? 0;
   const dueCount = s ? due(s).length : 0;
+  const mistakeCount = ready ? unresolvedMistakeCount() : 0;
   const allIds = allLessonIds();
   const doneLessons = s ? s.profile.completed.filter((x) => allIds.includes(x)).length : 0;
 
@@ -131,6 +134,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       label: "Ngân hàng đề",
       icon: ClipboardCheck,
       badge: prog ? `${prog.done}/${prog.total}` : undefined,
+    },
+    {
+      href: "/mistakes",
+      label: "Sổ lỗi sai",
+      icon: AlertCircle,
+      badge: mistakeCount > 0 ? `${mistakeCount} lỗi` : undefined,
+      highlightBadge: mistakeCount > 0,
     },
   ];
 

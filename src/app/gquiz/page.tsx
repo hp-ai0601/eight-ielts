@@ -46,6 +46,7 @@ export default function GQuizPage() {
           </p>
           <Quiz
             key={`${t.id}-${level}`}
+            source={`Quiz ngữ pháp: ${t.vi} (${GQ_LEVELS[level].vi})`}
             questions={questions}
             onDone={(ok) => {
               let next = recordPractice(s, 8, { w: s.profile.bands.w + (ok >= questions.length - 1 ? 0.1 : 0) });

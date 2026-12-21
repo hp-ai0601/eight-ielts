@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  AlertCircle,
   BookA,
   BookOpen,
   Bot,
@@ -134,9 +135,17 @@ const ITEMS: KhoEntry[] = [
   },
   // Công cụ
   {
+    href: "/mistakes",
+    title: "Sổ lỗi sai tự động",
+    why: "Tự động gom mọi câu làm sai từ Quiz & Mock Test để làm lại cho tới khi hết lỗi.",
+    badge: "Ôn lỗi sai",
+    group: "tools",
+    icon: AlertCircle,
+  },
+  {
     href: "/coach",
     title: "Gia sư AI",
-    why: "Hỏi ngay khi bí ngữ pháp, cần sửa câu Speaking hoặc góp ý bài Writing.",
+    why: "Chat sửa câu, phân tích lỗi ngay offline hoặc nối trực tiếp Gemini / OpenAI API.",
     badge: "Hỏi 24/7",
     group: "tools",
     icon: Bot,

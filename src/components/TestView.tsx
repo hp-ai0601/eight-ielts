@@ -102,6 +102,7 @@ export default function TestView({
             </div>
             <div className="lg:col-span-6">
               <Quiz
+                source={test.title}
                 questions={test.questions!}
                 onFilled={setFilled}
                 onReveal={() => {
@@ -121,6 +122,7 @@ export default function TestView({
 
             {test.questions && (
               <Quiz
+                source={test.title}
                 questions={test.questions}
                 onFilled={setFilled}
                 onReveal={() => {

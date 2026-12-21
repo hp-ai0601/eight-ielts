@@ -355,8 +355,9 @@ export const MOCKS: BankTest[] = [
     write: {
       task: 2,
       min: 250,
+      data: "Electricity 2000/2024 (%): coal 62/28, gas 18/22, hydro 12/20, solar+wind 2/24.",
       prompt:
-        "TASK 1: Electricity 2000 vs 2024 — coal 62/28, gas 18/22, hydro 12/20, solar+wind 2/24. TASK 2: Individuals cannot make a difference to climate change; only governments and companies can. To what extent do you agree or disagree?",
+        "TASK 1 (20′ ≥150 từ): Summarise the changes in electricity generation sources between 2000 and 2024, with a clear overview.\n\nTASK 2 (40′ ≥250 từ): Individuals cannot make a difference to climate change; only governments and companies can. To what extent do you agree or disagree?",
     },
   },
   {

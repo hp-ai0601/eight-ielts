@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, Sparkles, XCircle, Zap } from "lucide-react";
 import { LEXICON } from "@/lib/lexicon";
 import { challengeRecord, logChallengeDay } from "@/lib/stars";
+import { recordMistake } from "@/lib/mistakes";
 import Hear from "@/components/Hear";
 import type { State } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -108,7 +109,26 @@ export default function DailyChallenge({ s }: { s: State }) {
 
   function grade(correct: boolean) {
     if (!q) return;
-    if (correct) setOkCount((n) => n + 1);
+    if (correct) {
+      setOkCount((n) => n + 1);
+    } else if (q.kind === "mcq") {
+      recordMistake({
+        prompt: `Nghĩa tiếng Việt của từ "${q.word}" là gì?`,
+        yourAnswer: q.pick ?? "(bỏ trống)",
+        correctAnswer: q.vi,
+        options: q.options,
+        why: `${q.word} = ${q.vi}`,
+        source: "Thử thách nhanh 5 câu",
+      });
+    } else {
+      recordMistake({
+        prompt: `Điền từ vào câu: ${q.sentence} (nghĩa: ${q.vi})`,
+        yourAnswer: q.answer ?? "(bỏ trống)",
+        correctAnswer: q.word,
+        why: `Đáp án là "${q.word}" (${q.vi}).`,
+        source: "Thử thách nhanh 5 câu",
+      });
+    }
     if (i + 1 >= answers.length) {
       const stars = (okCount + (correct ? 1 : 0)) * 2 + Math.max(0, answers.length - okCount - (correct ? 1 : 0));
       logChallengeDay(stars);
