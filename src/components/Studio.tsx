@@ -6,6 +6,13 @@ import { ArrowRight, CheckCircle2, RefreshCw } from "lucide-react";
 import { AnimatedTabs } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
+const STEP_LINKS = [
+  { n: 1, href: "/tu", label: "1. Từ → Câu" },
+  { n: 2, href: "/cum", label: "2. Cụm truyện" },
+  { n: 3, href: "/hai", label: "3. Nghe hài" },
+  { n: 4, href: "/nhat-ky", label: "4. Nhật ký" },
+];
+
 export function Pills({
   value,
   onChange,
@@ -74,61 +81,73 @@ export default function Studio({
   rail?: ReactNode;
   stage: ReactNode;
 }) {
-  const crumb = step ? `Bước ${step}/4` : "Kho học liệu";
+  const crumb = step ? `Luyện 4 bước · Bước ${step}/4` : "Eight Studio";
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <header className="sticky top-0 z-20 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b border-white/[0.08] bg-zinc-950/80 px-4 py-3.5 backdrop-blur-xl lg:px-7">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-lime/30 bg-lime/10 px-2.5 py-0.5 text-[11px] font-semibold text-lime">
-              {crumb}
-            </span>
-            {step && (
-              <div className="flex items-center gap-1" aria-hidden>
-                {[1, 2, 3, 4].map((n) => (
-                  <span
-                    key={n}
-                    className={cn(
-                      "h-1.5 rounded-full transition-all",
-                      n === step ? "w-5 bg-lime" : n < step ? "w-2 bg-emerald-400/70" : "w-2 bg-white/15",
-                    )}
-                  />
-                ))}
-              </div>
-            )}
-            {kicker && <span className="truncate text-xs text-mute">{kicker}</span>}
+      <header className="sticky top-0 z-20 flex shrink-0 flex-col gap-3 border-b border-white/[0.08] bg-zinc-950/80 px-4 py-3.5 backdrop-blur-xl lg:px-7">
+        {/* Built-in 4-step switcher bar whenever user is in /tu, /cum, /hai, /nhat-ky */}
+        {step && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {STEP_LINKS.map((sLink) => {
+              const active = sLink.n === step;
+              return (
+                <Link
+                  key={sLink.href}
+                  href={sLink.href}
+                  className={cn(
+                    "rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors",
+                    active
+                      ? "bg-lime text-zinc-950"
+                      : "border border-white/[0.08] bg-white/[0.02] text-mute hover:border-white/20 hover:text-text",
+                  )}
+                >
+                  {sLink.label}
+                </Link>
+              );
+            })}
           </div>
-          <h1 className="mt-1.5 truncate text-xl font-bold tracking-tight text-text lg:text-2xl">
-            {title}
-          </h1>
-        </div>
+        )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          {tabs}
-          {swap && onSwap && (
-            <button
-              type="button"
-              className="btn-ghost !rounded-xl !px-3 !py-1.5 text-xs"
-              onClick={onSwap}
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              {swap}
-            </button>
-          )}
-          {next && (
-            <Link
-              href={next.href}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-lime/30 bg-lime/10 px-3.5 py-1.5 text-xs font-semibold text-lime transition-colors hover:bg-lime hover:text-zinc-950"
-            >
-              <span>{next.label}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          )}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-lime/30 bg-lime/10 px-2.5 py-0.5 text-[11px] font-semibold text-lime">
+                {crumb}
+              </span>
+              {kicker && <span className="truncate text-xs text-mute">{kicker}</span>}
+            </div>
+            <h1 className="mt-1.5 truncate text-xl font-bold tracking-tight text-text lg:text-2xl">
+              {title}
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {tabs}
+            {swap && onSwap && (
+              <button
+                type="button"
+                className="btn-ghost !rounded-xl !px-3 !py-1.5 text-xs"
+                onClick={onSwap}
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                {swap}
+              </button>
+            )}
+            {next && (
+              <Link
+                href={next.href}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-lime/30 bg-lime/10 px-3.5 py-1.5 text-xs font-semibold text-lime transition-colors hover:bg-lime hover:text-zinc-950"
+              >
+                <span>{next.label}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </div>
         </div>
       </header>
 
-      <div className={cn("flex min-h-0 flex-1 flex-col", rail && "lg:grid lg:grid-cols-[18rem_1fr]")}>
+      <div className={cn("flex min-h-0 flex-1 flex-col", rail && "lg:grid lg:grid-cols-[17.5rem_1fr]")}>
         {rail && (
           <aside className="flex shrink-0 gap-2 overflow-x-auto border-b border-white/[0.08] bg-zinc-950/40 px-3 py-3 lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r lg:p-3">
             {rail}

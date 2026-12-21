@@ -20,6 +20,7 @@ import { mockTests } from "@/lib/bank";
 import BandMeter from "@/components/BandMeter";
 import { useEight } from "@/lib/useEight";
 import Studio, { RailPick } from "@/components/Studio";
+import ExamSubNav from "@/components/ExamSubNav";
 import { CardSpotlight } from "@/components/ui/spotlight";
 import { cn } from "@/lib/utils";
 
@@ -118,9 +119,9 @@ export default function ExamPage() {
 
   return (
     <Studio
-      title="Phòng thi thử IELTS Academic"
+      title="Luyện thi IELTS"
       kicker={`3 bộ Mock đầy đủ · Đã hoàn thành ${doneCount}/${mocks.length} bài`}
-      next={{ href: "/tests", label: "Ngân hàng 1.000+ đề" }}
+      tabs={<ExamSubNav />}
       rail={
         <>
           <RailPick on={pane === "mocks"} onClick={() => setPane("mocks")}>

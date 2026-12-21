@@ -20,6 +20,7 @@ import { KIND_LABEL, TESTS, TOPICS_ALL, mockTests, type TestKind } from "@/lib/b
 import { useEight } from "@/lib/useEight";
 import { testProgress } from "@/lib/store";
 import Studio, { Pills, RailPick } from "@/components/Studio";
+import ExamSubNav from "@/components/ExamSubNav";
 import { CardSpotlight } from "@/components/ui/spotlight";
 import { cn } from "@/lib/utils";
 
@@ -79,22 +80,9 @@ export default function TestsPage() {
 
   return (
     <Studio
-      title={topic === "mock" ? "Ngân hàng đề thi thử Academic" : meta?.vi ?? "Ngân hàng đề"}
+      title={topic === "mock" ? "Ngân hàng đề thi" : meta?.vi ?? "Ngân hàng đề"}
       kicker={`Đã hoàn thành ${prog.done}/${prog.total} đề`}
-      next={{ href: "/exam", label: "Phòng thi bấm giờ" }}
-      tabs={
-        <Pills
-          value={kindFilter}
-          onChange={(id) => setKindFilter(id as KindFilter)}
-          items={[
-            { id: "all", label: "Tất cả" },
-            { id: "listen", label: "Listening" },
-            { id: "read", label: "Reading" },
-            { id: "write", label: "Writing" },
-            { id: "speak", label: "Speaking" },
-          ]}
-        />
-      }
+      tabs={<ExamSubNav />}
       rail={
         <>
           <div className="mb-1 hidden lg:block">
@@ -150,6 +138,20 @@ export default function TestsPage() {
       }
       stage={
         <div className="mx-auto max-w-4xl space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Pills
+              value={kindFilter}
+              onChange={(id) => setKindFilter(id as KindFilter)}
+              items={[
+                { id: "all", label: "Tất cả" },
+                { id: "listen", label: "Listening" },
+                { id: "read", label: "Reading" },
+                { id: "write", label: "Writing" },
+                { id: "speak", label: "Speaking" },
+              ]}
+            />
+          </div>
+
           {topic === "mock" && (
             <CardSpotlight className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">

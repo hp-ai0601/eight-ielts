@@ -36,6 +36,14 @@ interface KhoEntry {
 const ITEMS: KhoEntry[] = [
   // Học chính
   {
+    href: "/tu",
+    title: "Luyện 4 bước mỗi ngày",
+    why: "Từ → Câu · Cụm truyện · Nghe hài & nhạc · Nhật ký — đi liền mạch 4 bước.",
+    badge: "4 bước",
+    group: "core",
+    icon: Sparkles,
+  },
+  {
     href: "/path",
     title: "Lộ trình 8.0",
     why: "84 bài học theo 5 chặng, mở khóa tuần tự — nền tảng chính để lên band.",

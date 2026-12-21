@@ -22,6 +22,7 @@ import {
   type MistakeItem,
 } from "@/lib/mistakes";
 import { CardSpotlight } from "@/components/ui/spotlight";
+import ExamSubNav from "@/components/ExamSubNav";
 import { MovingBorderButton } from "@/components/ui/moving-border";
 import { AnimatedTabs } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -85,6 +86,10 @@ export default function MistakesPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
+      <div className="mb-5">
+        <ExamSubNav />
+      </div>
+
       {/* Header Spotlight */}
       <CardSpotlight className="p-6">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
