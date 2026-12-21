@@ -36,18 +36,32 @@ export default function ExamPage() {
   const [l, setL] = useState(30);
   const [r, setR] = useState(28);
 
-  if (!ready || !s) return null;
+  if (!ready || !s) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-12 text-sm text-mute">
+        Đang tải phòng thi thử…
+      </div>
+    );
+  }
 
   const mocks = mockTests();
+  const mockC = mocks.filter((m) => m.id.startsWith("mock-c-"));
   const mockA = mocks.filter((m) => m.id.startsWith("mock-a-"));
   const mockB = mocks.filter((m) => m.id.startsWith("mock-b-"));
   const doneCount = mocks.filter((m) => s.testsDone.includes(m.id)).length;
 
-  const renderMockPack = (title: string, badge: string, desc: string, list: typeof mocks) => (
-    <div className="panel p-5">
+  const renderMockPack = (title: string, badge: string, desc: string, list: typeof mocks, highlight = false) => (
+    <div className={cn("panel p-5", highlight && "border-lime/35 bg-lime/[0.03]")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="rounded-full bg-lime/15 px-2.5 py-0.5 text-[11px] font-semibold text-lime">{badge}</span>
+          <span
+            className={cn(
+              "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+              highlight ? "bg-lime text-zinc-950" : "bg-lime/15 text-lime",
+            )}
+          >
+            {badge}
+          </span>
           <h2 className="mt-2 font-serif text-xl font-semibold text-white">{title}</h2>
           <p className="mt-0.5 text-xs text-mute">{desc}</p>
         </div>
@@ -104,14 +118,14 @@ export default function ExamPage() {
 
   return (
     <Studio
-      title="Phòng thi thử IELTS"
-      kicker={`Academic · Đã hoàn thành ${doneCount}/${mocks.length} bài thi thử`}
+      title="Phòng thi thử IELTS Academic"
+      kicker={`3 bộ Mock đầy đủ · Đã hoàn thành ${doneCount}/${mocks.length} bài`}
       next={{ href: "/tests", label: "Ngân hàng 1.000+ đề" }}
       rail={
         <>
           <RailPick on={pane === "mocks"} onClick={() => setPane("mocks")}>
-            <p className="font-serif text-base font-semibold leading-tight text-white">Đề thi thử Mock A & B</p>
-            <p className="mt-0.5 text-[11px] text-lime">{mocks.length} bài đủ 4 kỹ năng</p>
+            <p className="font-serif text-base font-semibold leading-tight text-white">Đề thi thử Mock C, A, B</p>
+            <p className="mt-0.5 text-[11px] text-lime">{mocks.length} đề đủ 4 kỹ năng</p>
           </RailPick>
           <RailPick on={pane === "lich"} onClick={() => setPane("lich")}>
             <p className="font-serif text-base font-semibold leading-tight text-white">Band & Lịch thi</p>
@@ -137,26 +151,34 @@ export default function ExamPage() {
                     <Sparkles className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-white">Làm đề thi thử có bấm giờ ngay tại đây</p>
+                    <p className="text-sm font-semibold text-white">Giao diện thi thử chuẩn IELTS trên máy tính</p>
                     <p className="mt-1 text-xs leading-relaxed text-mute">
-                      Mỗi bộ Mock gồm đủ 4 kỹ năng với đồng hồ đếm ngược ở thanh dưới. Listening & Reading chấm điểm ngay khi nộp; Writing & Speaking chấm thử tự động và gửi thầy Hiệp xem.
+                      Mỗi bộ đề gồm 4 bài thi độc lập có bấm giờ. Riêng phần Reading hiển thị chia đôi màn hình (Bài đọc bên trái, 40 câu hỏi bên phải) để em đọc và làm mượt mà như đi thi thật.
                     </p>
                   </div>
                 </div>
               </CardSpotlight>
 
               {renderMockPack(
-                "Bộ đề Mock Academic A",
-                "Đề thi thử A · Đủ 4 kỹ năng",
-                "Listening 4 phần (40 câu) · Reading 3 đoạn (40 câu) · Writing Task 1 & 2 · Speaking Part 1–3",
-                mockA,
+                "Mock C — Cambridge-Style Full Academic",
+                "MỚI · 100% Tiếng Anh chuẩn IELTS",
+                "Listening 4 Section (40 câu) · Reading 3 bài học thuật dài (40 câu TFNG / Gap-fill / MCQ) · Writing Task 1 & 2 · Speaking 3 Part",
+                mockC,
+                true,
               )}
 
               {renderMockPack(
-                "Bộ đề Mock Academic B",
-                "Đề thi thử B · Đủ 4 kỹ năng",
-                "Listening 4 phần (40 câu) · Reading 40 câu · Writing Task 1 & 2 · Speaking Part 1–3",
+                "Mock B — Academic Full 4 Skills",
+                "Đề thi thử B · Đã nâng cấp đủ 40 câu Reading",
+                "Listening 40 câu · Reading 3 đoạn học thuật tiếng Anh (40 câu không lặp) · Writing Task 1 & 2 · Speaking",
                 mockB,
+              )}
+
+              {renderMockPack(
+                "Mock A — Academic Starter (Song ngữ)",
+                "Đề thi thử A · Phù hợp mới làm quen đề",
+                "Listening 4 phần (40 câu) · Reading 3 đoạn (40 câu) · Writing Task 1 & 2 · Speaking Part 1–3",
+                mockA,
               )}
             </>
           )}
@@ -224,7 +246,7 @@ export default function ExamPage() {
               </p>
               <div className="flex flex-wrap gap-2.5 pt-2">
                 <button type="button" className="btn-lime" onClick={() => setPane("mocks")}>
-                  Mở đề Mock A & B <ArrowRight className="h-4 w-4" />
+                  Mở đề Mock C, A & B <ArrowRight className="h-4 w-4" />
                 </button>
                 <Link href="/tests" className="btn-ghost">
                   Luyện lẻ theo 101 chủ đề

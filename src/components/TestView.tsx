@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Clock, Headphones, ListChecks, Sparkles } from "lucide-react";
+import { BookOpen, CheckCircle2, Clock, Headphones, ListChecks, Sparkles } from "lucide-react";
 import type { BankTest } from "@/lib/bank";
 import Quiz from "./Quiz";
 import SpeakBox from "./SpeakBox";
@@ -27,6 +27,7 @@ export default function TestView({
     (test.kind === "speak" || test.kind === "mock-s" || test.kind === "write" || test.kind === "mock-w" ? 1 : 0);
   const isWrite = test.kind === "write" || test.kind === "mock-w" || (!!test.homework && !!test.write);
   const isSpeak = test.kind === "speak" || test.kind === "mock-s";
+  const isSplitReading = Boolean(test.passage && test.questions && test.questions.length > 0);
 
   return (
     <>
@@ -83,21 +84,52 @@ export default function TestView({
           </div>
         )}
 
-        {test.passage && (
-          <div className="panel mt-6 whitespace-pre-wrap p-6 font-serif text-[16.5px] leading-8 text-text/95">
-            {test.passage}
+        {/* Computer-Delivered IELTS Split-Screen for Reading */}
+        {isSplitReading ? (
+          <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="lg:sticky lg:top-6 lg:col-span-6">
+              <div className="panel flex flex-col overflow-hidden">
+                <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.02] px-5 py-3">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-lime">
+                    <BookOpen className="h-3.5 w-3.5" /> Reading Passage
+                  </span>
+                  <span className="text-[11px] text-mute">Cuộn độc lập để đối chiếu câu hỏi</span>
+                </div>
+                <div className="max-h-[72vh] overflow-y-auto whitespace-pre-wrap p-6 font-serif text-[16px] leading-8 text-text/95">
+                  {test.passage}
+                </div>
+              </div>
+            </div>
+            <div className="lg:col-span-6">
+              <Quiz
+                questions={test.questions!}
+                onFilled={setFilled}
+                onReveal={() => {
+                  if (test.script) setShowScript(true);
+                }}
+                onDone={(ok) => onDone(ok, test.questions!.length)}
+              />
+            </div>
           </div>
-        )}
+        ) : (
+          <>
+            {test.passage && (
+              <div className="panel mt-6 whitespace-pre-wrap p-6 font-serif text-[16.5px] leading-8 text-text/95">
+                {test.passage}
+              </div>
+            )}
 
-        {test.questions && (
-          <Quiz
-            questions={test.questions}
-            onFilled={setFilled}
-            onReveal={() => {
-              if (test.script) setShowScript(true);
-            }}
-            onDone={(ok) => onDone(ok, test.questions!.length)}
-          />
+            {test.questions && (
+              <Quiz
+                questions={test.questions}
+                onFilled={setFilled}
+                onReveal={() => {
+                  if (test.script) setShowScript(true);
+                }}
+                onDone={(ok) => onDone(ok, test.questions!.length)}
+              />
+            )}
+          </>
         )}
 
         {showScript && test.script && (
@@ -120,7 +152,8 @@ export default function TestView({
           <div className="panel mt-6 p-6">
             <WriteBox prompt={test.write.prompt} min={test.write.min} data={test.write.data} />
             <button type="button" className="btn-ghost mt-4" onClick={() => onDone(1, total || 1)}>
-              <CheckCircle2 className="h-4 w-4" /> {test.homework && !test.questions ? "Hoàn thành & nộp bài tập" : "Đánh dấu hoàn thành"}
+              <CheckCircle2 className="h-4 w-4" />{" "}
+              {test.homework && !test.questions ? "Hoàn thành & nộp bài tập" : "Đánh dấu hoàn thành"}
             </button>
           </div>
         )}

@@ -22,6 +22,7 @@ import {
   PenLine,
   Sparkles,
   Star,
+  Timer,
   X,
 } from "lucide-react";
 import { due, sessionId, setSession, testProgress, zangToday } from "@/lib/store";
@@ -37,15 +38,16 @@ type NavItem = {
   icon: React.ComponentType<{ className?: string }>;
   step?: number;
   badge?: string;
+  highlightBadge?: boolean;
 };
 
 const KHO_SUBS = [
   "/kho",
+  "/words",
   "/grammar",
   "/gquiz",
   "/method",
   "/homework",
-  "/exam",
   "/listen",
   "/read",
   "/write",
@@ -98,7 +100,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     if (typeof window !== "undefined" && !sessionId()) router.replace("/login");
   }, [path, router]);
 
-  // Full-bleed layout for Login screen
   if (path === "/login") {
     return <div className="min-h-dvh w-full bg-bg">{children}</div>;
   }
@@ -114,6 +115,23 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const coreNav: NavItem[] = [
     { href: "/", label: "Hôm nay", icon: Home },
     { href: "/path", label: "Lộ trình 8.0", icon: Map, badge: `${doneLessons}/${allIds.length}` },
+    {
+      href: "/flashcards",
+      label: "Flashcard 3D",
+      icon: Layers,
+      badge: dueCount > 0 ? `${dueCount} ôn` : undefined,
+      highlightBadge: dueCount > 0,
+    },
+  ];
+
+  const examNav: NavItem[] = [
+    { href: "/exam", label: "Phòng thi thật", icon: Timer, badge: "Mock A/B/C" },
+    {
+      href: "/tests",
+      label: "Ngân hàng đề",
+      icon: ClipboardCheck,
+      badge: prog ? `${prog.done}/${prog.total}` : undefined,
+    },
   ];
 
   const dailyNav: NavItem[] = [
@@ -125,8 +143,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   const libraryNav: NavItem[] = [
     { href: "/kho", label: "Kho học liệu", icon: LayoutGrid },
-    { href: "/words", label: "3.500 Từ vựng", icon: Layers, badge: dueCount > 0 ? `${dueCount} ôn` : undefined },
-    { href: "/tests", label: "Ngân hàng đề", icon: ClipboardCheck, badge: prog ? `${prog.done}/${prog.total}` : undefined },
     { href: "/coach", label: "Gia sư AI", icon: Bot },
   ];
 
@@ -135,9 +151,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }
 
   const renderGroup = (title: string, items: NavItem[], extraRight?: React.ReactNode) => (
-    <div className="mt-5 first:mt-0">
-      <div className="mb-1.5 flex items-center justify-between px-3">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mute/80">{title}</p>
+    <div className="mt-4 first:mt-0">
+      <div className="mb-1 flex items-center justify-between px-3">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mute/75">{title}</p>
         {extraRight}
       </div>
       <div className="space-y-0.5">
@@ -177,8 +193,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                     "relative z-10 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums",
                     active
                       ? "bg-zinc-950/15 text-zinc-950"
-                      : item.href === "/words" && dueCount > 0
-                        ? "bg-amber-500/15 text-amber-300"
+                      : item.highlightBadge
+                        ? "bg-amber-500/20 text-amber-300"
                         : "bg-white/[0.06] text-mute",
                   )}
                 >
@@ -194,8 +210,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      {/* Brand */}
-      <div className="px-4 pb-4 pt-5">
+      <div className="px-4 pb-3 pt-5">
         <Link href="/" className="group flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-lime via-emerald-300 to-cyan-300 text-zinc-950 shadow-[0_0_24px_-4px_rgba(212,245,98,0.55)]">
             <Sparkles className="h-4 w-4 stroke-[2.4]" />
@@ -208,17 +223,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </Link>
 
-        {/* Compact stat bar */}
         {ready && s && (
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="flex items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-2.5 py-2">
+          <div className="mt-3.5 grid grid-cols-2 gap-2">
+            <div className="flex items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-2.5 py-1.5">
               <Flame className="h-3.5 w-3.5 text-amber-400" />
               <div className="min-w-0">
                 <p className="text-xs font-semibold leading-none text-text">{streak} ngày</p>
                 <p className="mt-0.5 text-[10px] text-mute">Chuỗi học</p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-2.5 py-2">
+            <div className="flex items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-2.5 py-1.5">
               <Star className="h-3.5 w-3.5 fill-lime text-lime" />
               <div className="min-w-0">
                 <p className="text-xs font-semibold leading-none text-text">{stars} sao</p>
@@ -229,9 +243,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         )}
       </div>
 
-      {/* Nav sections */}
       <nav className="flex-1 overflow-y-auto px-2.5 pb-4">
         {renderGroup("Học chính", coreNav)}
+        {renderGroup("Thi thử & Đề thật", examNav)}
         {renderGroup(
           "4 bước mỗi ngày",
           dailyNav,
@@ -244,10 +258,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             {count}/4
           </span>,
         )}
-        {renderGroup("Kho & Luyện thi", libraryNav)}
+        {renderGroup("Kho & Trợ lý", libraryNav)}
       </nav>
 
-      {/* Bottom settings & profile */}
       <div className="border-t border-white/[0.08] bg-zinc-950/80 p-3">
         <div className="flex items-center justify-between gap-2">
           <AccentPick compact />
@@ -307,19 +320,17 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const mobileTabs = [
     { href: "/", label: "Hôm nay", icon: Home },
     { href: "/path", label: "Lộ trình", icon: Map },
-    { href: "/tu", label: "4 bước", icon: BookOpen },
-    { href: "/words", label: "Từ vựng", icon: Layers },
+    { href: "/flashcards", label: "Flashcard", icon: Layers },
+    { href: "/exam", label: "Thi thật", icon: Timer },
     { href: "/kho", label: "Kho", icon: LayoutGrid },
   ];
 
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:flex-row lg:overflow-hidden">
-      {/* Desktop Sidebar */}
       <aside className="hidden shrink-0 border-r border-white/[0.08] bg-zinc-950/85 backdrop-blur-xl lg:block lg:w-[16.5rem]">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Top Header */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.08] bg-zinc-950/85 px-4 py-3 backdrop-blur-xl lg:hidden">
         <Link href="/" className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-lime to-emerald-300 text-zinc-950">
@@ -353,7 +364,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* Mobile Slide-out Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -385,18 +395,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      {/* Main content area */}
       <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto max-lg:pb-20">
         {children}
       </main>
 
-      {/* Mobile Bottom Nav */}
       <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-white/[0.08] bg-zinc-950/90 px-2 py-1.5 backdrop-blur-xl lg:hidden">
         {mobileTabs.map((t) => {
-          const active =
-            t.href === "/tu"
-              ? ["/tu", "/cum", "/hai", "/nhat-ky"].some((p) => path === p || path.startsWith(`${p}/`))
-              : isNavActive(t.href, path);
+          const active = isNavActive(t.href, path);
           const Icon = t.icon;
           return (
             <Link
